@@ -27,7 +27,9 @@ class JoyfulBlePositioningConfigFlow(
         if self._async_current_entries():
             return self.async_abort(reason="single_instance_allowed")
         if user_input is None:
-            return self.async_show_form(step_id="user", data_schema=vol.Schema({}))
+            # Any: older Home Assistant types this as voluptuous, newer as probatio.
+            data_schema: Any = vol.Schema({})
+            return self.async_show_form(step_id="user", data_schema=data_schema)
 
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()

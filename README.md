@@ -11,7 +11,7 @@ bridge for an external indoor-positioning backend, not a positioning engine by i
 This repository is a HACS custom repository; it is not listed in the default HACS store.
 
 1. In HACS, open **Integrations**, choose **Custom repositories**, and add
-   `https://github.com/joyfulhouse/joyful-ble-positioning` with category **Integration**.
+   `https://github.com/joyfulhouse/ble-positioning` with category **Integration**.
 2. Install release **v0.1.0**.
 3. Restart Home Assistant. The restart is mandatory after installing or replacing custom
    integration files.

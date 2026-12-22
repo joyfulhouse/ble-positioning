@@ -31,13 +31,11 @@ _RUNTIME_UNAVAILABLE = "BLE observation runtime is unavailable."
 _SCANNER_NOT_FOUND = "BLE scanner source was not found."
 _SUBSCRIPTION_LIMIT = "BLE observation subscription limit reached."
 
-_NEUTRAL_SUBSCRIPTION_SCHEMA = cast(
-    dict[str | vol.Marker, Any],
-    {
-        vol.Required("type"): WS_TYPE,
-        vol.Extra: object,
-    },
-)
+# Any keys: older Home Assistant types the markers as voluptuous, newer as probatio.
+_NEUTRAL_SUBSCRIPTION_SCHEMA: dict[Any, Any] = {
+    vol.Required("type"): WS_TYPE,
+    vol.Extra: object,
+}
 
 
 @dataclass(slots=True)

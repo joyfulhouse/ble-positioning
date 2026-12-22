@@ -64,6 +64,7 @@ EXPECTED_COMPONENT_FILES = {
 }
 
 EXPECTED_RELEASE_FILES = {
+    ".github/dependabot.yml",
     ".github/workflows/ci.yml",
     ".gitignore",
     "BRAND.md",

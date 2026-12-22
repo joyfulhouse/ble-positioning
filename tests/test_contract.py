@@ -38,8 +38,8 @@ COMPONENT = ROOT / "custom_components" / DOMAIN
 MANIFEST = COMPONENT / "manifest.json"
 WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
 RELEASE_TAG = "v0.1.0"
-PUBLIC_GIT_NAME = "Bryan Li"
-PUBLIC_GIT_EMAIL = "15131870+btli@users.noreply.github.com"
+GITHUB_COMMITTER_EMAIL = "noreply@github.com"
+GITHUB_NOREPLY_SUFFIX = "@users.noreply.github.com"
 UV_VERSION = "0.11.29"
 UV_LINUX_X86_64_SHA256 = "04f8b82f5d47f0512dcd32c67a4a6f16a0ea27c81537c338fd0ad6b23cebe829"
 
@@ -64,6 +64,7 @@ EXPECTED_COMPONENT_FILES = {
 }
 
 EXPECTED_RELEASE_FILES = {
+    ".github/dependabot.yml",
     ".github/workflows/ci.yml",
     ".gitignore",
     "BRAND.md",
@@ -222,14 +223,18 @@ def test_public_history_and_head_use_safe_git_identities() -> None:
             assert not email.casefold().endswith(".local")
             assert "@localhost" not in email.casefold()
 
-    head_identity = subprocess.check_output(
-        ["git", "show", "-s", "--format=%an%x09%ae%x09%cn%x09%ce", "HEAD"],
+    # Pull request runs check out GitHub's temporary merge commit, which is never
+    # published. Check the branch head it merges instead.
+    head = "HEAD^2" if os.environ.get("GITHUB_EVENT_NAME") == "pull_request" else "HEAD"
+    head_emails = subprocess.check_output(
+        ["git", "show", "-s", "--format=%ae%n%ce", head],
         cwd=ROOT,
         text=True,
-    ).strip()
-    assert head_identity == "\t".join(
-        (PUBLIC_GIT_NAME, PUBLIC_GIT_EMAIL, PUBLIC_GIT_NAME, PUBLIC_GIT_EMAIL)
-    )
+    ).splitlines()
+    # Only GitHub-provided addresses, so merges and Dependabot commits pass while a
+    # personal address still fails.
+    for email in head_emails:
+        assert email == GITHUB_COMMITTER_EMAIL or email.endswith(GITHUB_NOREPLY_SUFFIX)
 
 
 def test_version_is_identical_across_package_and_public_installation_text() -> None:
